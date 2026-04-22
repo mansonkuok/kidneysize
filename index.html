@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Paediatric Kidney Size Reference Tool</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #667085;
+      --border: #d0d7e2;
+      --blue-1: #eef5ff;
+      --blue-2: #c7dbff;
+      --blue-3: #dfeaff;
+      --blue-4: #1f3b5b;
+      --pink-1: #ffeaf3;
+      --pink-2: #ffb6d2;
+      --pink-3: #ffd6e8;
+      --pink-4: #8a1f4d;
+      --median: #fff7cc;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      margin: 0;
+      color: var(--text);
+      padding: 16px 14px 96px;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      background: var(--card);
+      padding: 18px;
+      border-radius: 16px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+      text-align: center;
+      margin: 0 0 20px;
+      font-size: 24px;
+      line-height: 1.25;
+      color: var(--blue-4);
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 700;
+      color: #333;
+      font-size: 15px;
+    }
+
+    select,
+    input {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 14px;
+      border: 1px solid #cfd8e3;
+      border-radius: 12px;
+      font-size: 16px;
+      background: #fff;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    input::placeholder {
+      color: #98a2b3;
+    }
+
+    .reference-box {
+      margin-top: 20px;
+      padding: 16px;
+      background: var(--blue-1);
+      border: 1px solid var(--blue-2);
+      border-radius: 14px;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .female-theme {
+      background: var(--pink-1);
+      border-color: var(--pink-2);
+    }
+
+    .reference-title {
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--blue-4);
+      font-size: 18px;
+    }
+
+    .female-theme .reference-title {
+      color: var(--pink-4);
+    }
+
+    .result-heading {
+      margin-bottom: 10px;
+      color: #223;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .summary-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      min-width: 0;
+    }
+
+    .summary-card-title {
+      font-size: 12px;
+      color: #5b6470;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .summary-card-value {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .table-wrap {
+      margin-top: 10px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      min-width: 280px;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: #fff;
+      overflow: hidden;
+      border-radius: 12px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    th {
+      background: var(--blue-3);
+      color: var(--blue-4);
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    .female-theme th {
+      background: var(--pink-3);
+      color: var(--pink-4);
+    }
+
+    .median-row {
+      background: var(--median);
+      font-weight: 700;
+    }
+
+    .placeholder {
+      color: #666;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .error {
+      color: #b00020;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .reference-source {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #555;
+      font-style: italic;
+      line-height: 1.5;
+    }
+
+    footer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      text-align: center;
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      font-size: 12px;
+      color: #666;
+      background: rgba(255, 255, 255, 0.96);
+      border-top: 1px solid #e2e6ee;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 12px 10px 104px;
+      }
+
+      .container {
+        padding: 14px;
+        border-radius: 14px;
+      }
+
+      h1 {
+        font-size: 20px;
+        margin-bottom: 16px;
+      }
+
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .reference-title {
+        font-size: 17px;
+      }
+
+      .result-heading,
+      .placeholder,
+      .error,
+      .reference-source {
+        font-size: 13px;
+      }
+
+      th, td {
+        padding: 10px 6px;
+        font-size: 13px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Paediatric Kidney Size Reference Tool</h1>
+
+    <div class="field">
+      <label for="age">Age</label>
+      <select id="age">
+        <option value="">Select Age</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="gender">Gender</label>
+      <select id="gender">
+        <option value="">Select Gender</option>
+        <option value="Male">Male</option>
+        <option value="Female">Female</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="measuredSize">Measured kidney size (mm)</label>
+      <input id="measuredSize" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Enter measured kidney length in mm" />
+    </div>
+
+    <div id="referenceBox" class="reference-box">
+      <div class="reference-title">Reference Result</div>
+      <div id="referenceText" class="placeholder">Please select age and gender.</div>
+    </div>
+
+    <div class="reference-source">
+      Obrycki Ł et al. Kidney length normative values in children aged 0–19 years—a multicenter study. Pediatric nephrology. 2022 May;37(5):1075-85.
+    </div>
+  </div>
+
+  <footer>
+    <div>by Dr Manson CI Kuok<br />Version 1.0 - April 2026</div>
+  </footer>
+
+  <script>
+    const ageSelect = document.getElementById("age");
+    const genderSelect = document.getElementById("gender");
+    const measuredSizeInput = document.getElementById("measuredSize");
+    const referenceText = document.getElementById("referenceText");
+    const referenceBox = document.getElementById("referenceBox");
+
+    for (let i = 0; i <= 18; i++) {
+      const option = document.createElement("option");
+      option.value = String(i);
+      option.textContent = String(i);
+      ageSelect.appendChild(option);
+    }
+
+    const referenceData = {
+      Male: {
+        0: {"2.5th": 51.6, "10th": 53.6, "25th": 56.8, "50th": 60.1, "75th": 63.3, "90th": 67.4, "97.5th": 70.1},
+        1: {"2.5th": 56.3, "10th": 58.7, "25th": 62.3, "50th": 66.0, "75th": 69.2, "90th": 73.1, "97.5th": 75.6},
+        2: {"2.5th": 60.2, "10th": 62.9, "25th": 66.9, "50th": 70.7, "75th": 74.1, "90th": 77.9, "97.5th": 80.3},
+        3: {"2.5th": 63.7, "10th": 66.6, "25th": 70.8, "50th": 74.7, "75th": 78.5, "90th": 82.3, "97.5th": 84.6},
+        4: {"2.5th": 67.0, "10th": 70.1, "25th": 74.4, "50th": 78.4, "75th": 82.6, "90th": 86.5, "97.5th": 88.9},
+        5: {"2.5th": 69.8, "10th": 72.9, "25th": 77.4, "50th": 81.4, "75th": 86.0, "90th": 90.2, "97.5th": 92.8},
+        6: {"2.5th": 72.1, "10th": 75.1, "25th": 79.6, "50th": 83.7, "75th": 88.6, "90th": 93.1, "97.5th": 96.0},
+        7: {"2.5th": 74.2, "10th": 77.1, "25th": 81.6, "50th": 85.8, "75th": 90.8, "90th": 95.8, "97.5th": 99.0},
+        8: {"2.5th": 76.4, "10th": 79.1, "25th": 83.5, "50th": 87.9, "75th": 93.0, "90th": 98.4, "97.5th": 101.9},
+        9: {"2.5th": 79.0, "10th": 81.5, "25th": 85.9, "50th": 90.4, "75th": 95.6, "90th": 101.4, "97.5th": 105.2},
+        10: {"2.5th": 81.9, "10th": 84.4, "25th": 88.6, "50th": 93.2, "75th": 98.5, "90th": 104.6, "97.5th": 108.6},
+        11: {"2.5th": 84.8, "10th": 87.4, "25th": 91.5, "50th": 96.1, "75th": 101.5, "90th": 107.7, "97.5th": 111.6},
+        12: {"2.5th": 87.7, "10th": 90.4, "25th": 94.5, "50th": 99.3, "75th": 104.6, "90th": 110.7, "97.5th": 114.5},
+        13: {"2.5th": 90.8, "10th": 93.6, "25th": 97.8, "50th": 102.8, "75th": 108.0, "90th": 113.9, "97.5th": 117.5},
+        14: {"2.5th": 93.6, "10th": 96.4, "25th": 100.8, "50th": 105.9, "75th": 111.0, "90th": 116.7, "97.5th": 120.1},
+        15: {"2.5th": 95.7, "10th": 98.5, "25th": 103.1, "50th": 108.3, "75th": 113.5, "90th": 118.9, "97.5th": 122.2},
+        16: {"2.5th": 97.5, "10th": 100.3, "25th": 105.0, "50th": 110.4, "75th": 115.7, "90th": 121.0, "97.5th": 124.1},
+        17: {"2.5th": 99.2, "10th": 101.9, "25th": 106.6, "50th": 112.2, "75th": 117.9, "90th": 122.9, "97.5th": 125.9},
+        18: {"2.5th": 100.9, "10th": 103.5, "25th": 108.3, "50th": 114.2, "75th": 120.2, "90th": 125.0, "97.5th": 127.9}
+      },
+      Female: {
+        0: {"2.5th": 47.4, "10th": 49.7, "25th": 53.4, "50th": 57.3, "75th": 62.3, "90th": 66.9, "97.5th": 69.5},
+        1: {"2.5th": 53.5, "10th": 56.3, "25th": 60.3, "50th": 64.0, "75th": 68.8, "90th": 73.1, "97.5th": 75.5},
+        2: {"2.5th": 58.6, "10th": 61.6, "25th": 65.7, "50th": 69.4, "75th": 74.0, "90th": 78.1, "97.5th": 80.4},
+        3: {"2.5th": 62.9, "10th": 66.0, "25th": 70.2, "50th": 73.9, "75th": 78.4, "90th": 82.5, "97.5th": 84.7},
+        4: {"2.5th": 66.8, "10th": 69.9, "25th": 74.1, "50th": 77.8, "75th": 82.2, "90th": 86.5, "97.5th": 88.9},
+        5: {"2.5th": 69.9, "10th": 72.8, "25th": 76.9, "50th": 80.8, "75th": 85.4, "90th": 89.9, "97.5th": 92.5},
+        6: {"2.5th": 72.3, "10th": 74.9, "25th": 79.0, "50th": 83.1, "75th": 87.8, "90th": 92.6, "97.5th": 95.5},
+        7: {"2.5th": 74.4, "10th": 76.8, "25th": 80.8, "50th": 85.2, "75th": 90.2, "90th": 95.3, "97.5th": 98.3},
+        8: {"2.5th": 76.6, "10th": 78.8, "25th": 82.9, "50th": 87.4, "75th": 92.8, "90th": 98.0, "97.5th": 101.1},
+        9: {"2.5th": 79.1, "10th": 81.3, "25th": 85.4, "50th": 90.3, "75th": 95.8, "90th": 101.1, "97.5th": 104.2},
+        10: {"2.5th": 81.9, "10th": 84.2, "25th": 88.4, "50th": 93.4, "75th": 99.0, "90th": 104.3, "97.5th": 107.2},
+        11: {"2.5th": 84.5, "10th": 87.0, "25th": 91.3, "50th": 96.3, "75th": 101.8, "90th": 106.9, "97.5th": 109.7},
+        12: {"2.5th": 87.0, "10th": 89.7, "25th": 94.0, "50th": 98.9, "75th": 104.3, "90th": 109.1, "97.5th": 111.9},
+        13: {"2.5th": 89.5, "10th": 92.3, "25th": 96.6, "50th": 101.3, "75th": 106.4, "90th": 111.2, "97.5th": 114.0},
+        14: {"2.5th": 91.4, "10th": 94.2, "25th": 98.4, "50th": 103.0, "75th": 108.0, "90th": 112.9, "97.5th": 115.8},
+        15: {"2.5th": 92.7, "10th": 95.4, "25th": 99.4, "50th": 104.0, "75th": 109.0, "90th": 114.2, "97.5th": 117.3},
+        16: {"2.5th": 93.6, "10th": 96.0, "25th": 99.9, "50th": 104.6, "75th": 109.8, "90th": 115.4, "97.5th": 118.6},
+        17: {"2.5th": 94.3, "10th": 96.4, "25th": 100.1, "50th": 105.0, "75th": 110.5, "90th": 116.4, "97.5th": 119.8},
+        18: {"2.5th": 94.8, "10th": 96.6, "25th": 100.0, "50th": 105.2, "75th": 111.4, "90th": 117.5, "97.5th": 121.0}
+      }
+    };
+
+    function getPercentileRange(value, p) {
+      const keys = ["2.5th", "10th", "25th", "50th", "75th", "90th", "97.5th"];
+
+      if (value < p[keys[0]]) return "<2.5th percentile";
+
+      for (let i = 0; i < keys.length - 1; i++) {
+        if (value >= p[keys[i]] && value < p[keys[i + 1]]) {
+          return `${keys[i]} to ${keys[i + 1]} percentile`;
+        }
+      }
+
+      return ">97.5th percentile";
+    }
+
+    function updateReference() {
+      const age = ageSelect.value;
+      const gender = genderSelect.value;
+      const measuredValue = measuredSizeInput.value.trim() === "" ? null : Number(measuredSizeInput.value);
+
+      referenceBox.classList.toggle("female-theme", gender === "Female");
+
+      if (age === "" || gender === "") {
+        referenceText.className = "placeholder";
+        referenceText.innerHTML = "Please select age and gender.";
+        return;
+      }
+
+      const p = referenceData[gender]?.[age];
+      if (!p) {
+        referenceText.className = "error";
+        referenceText.innerHTML = "Reference data not available.";
+        return;
+      }
+
+      const rows = Object.keys(p)
+        .map((key) => {
+          const cls = key === "50th" ? "median-row" : "";
+          return `<tr class="${cls}"><td>${key}</td><td>${p[key]}</td></tr>`;
+        })
+        .join("");
+
+      let summary = `
+        <div class="summary-card">
+          <div class="summary-card-title">Measured Size</div>
+          <div class="summary-card-value">Not entered</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-card-title">Percentile Range</div>
+          <div class="summary-card-value">-</div>
+        </div>
+      `;
+
+      if (measuredValue !== null && !Number.isNaN(measuredValue)) {
+        const range = getPercentileRange(measuredValue, p);
+        summary = `
+          <div class="summary-card">
+            <div class="summary-card-title">Measured Size</div>
+            <div class="summary-card-value">${measuredValue} mm</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-card-title">Percentile Range</div>
+            <div class="summary-card-value">${range}</div>
+          </div>
+        `;
+      }
+
+      referenceText.className = "";
+      referenceText.innerHTML = `
+        <div class="result-heading"><strong>Kidney length (mm) percentiles</strong><br>Age: ${age} | Sex: ${gender}</div>
+        <div class="summary-grid">${summary}</div>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Percentile</th><th>Value (mm)</th></tr>
+            ${rows}
+          </table>
+        </div>
+      `;
+    }
+
+    ageSelect.addEventListener("change", updateReference);
+    genderSelect.addEventListener("change", updateReference);
+    measuredSizeInput.addEventListener("input", updateReference);
+  </script>
+</body>
+</html>
